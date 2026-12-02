@@ -21,10 +21,12 @@ import Link from '@/design-system/primitives/Link';
 import { ParallaxScrollSection } from '@/design-system/components/ParallaxScrollSection';
 import Divider from '@/design-system/primitives/Divider';
 import { Category, Article, PhotographyStatus } from '@/lib/types/types';
-import { searchArticles, getMagazineIssues } from '@/lib/api/articles';
+import { searchArticles } from '@/lib/api/articles';
+import { apiGetAllIssueNumbers } from '@/lib/api/issues';
 import categoryToIcon from '@/lib/helpers/categoryToIcon';
 import categoryToIconColor from '@/lib/helpers/categoryToIconColor';
 import { IconName } from '@/design-system/primitives/Icon';
+import { truncateMathText } from '@/lib/helpers/articleMath';
 
 type FilterTag = {
   id: string;
@@ -42,11 +44,7 @@ const CATEGORY_LABEL: Record<string, string> = Object.values(Category).reduce(
 
 const truncateByWords = (text: string, wordLimit: number): string => {
   if (!text) return 'No description available.';
-  const words = text.trim().split(/\s+/);
-  if (words.length <= wordLimit) {
-    return text;
-  }
-  return words.slice(0, wordLimit).join(' ') + '...';
+  return truncateMathText(text, wordLimit);
 };
 
 const getArticleDescription = (article: Article): string => {
@@ -60,7 +58,7 @@ const getArticleDescription = (article: Article): string => {
 };
 
 interface ArticleSearchPageProps {
-  searchParams: { category?: string | string[] };
+  searchParams: { category?: string | string[]; issue?: string | string[] };
 }
 
 export default function ArticleSearchPage({
@@ -72,12 +70,16 @@ export default function ArticleSearchPage({
     Object.values(Category).includes(searchParams.category as Category)
       ? searchParams.category
       : 'all';
+  // preset the issue filter from ?issue= (e.g. links from article headers)
+  // invalid values are kept so the search shows no matching articles
+  const initialIssue =
+    typeof searchParams.issue === 'string' ? searchParams.issue.trim() : '';
 
   const [title, setTitle] = useState('');
   const [debouncedTitle, setDebouncedTitle] = useState('');
   const [category, setCategory] = useState<string>(initialCategory);
   const [sortBy, setSortBy] = useState<'asc' | 'desc'>('desc');
-  const [issueNumber, setIssueNumber] = useState('');
+  const [issueNumber, setIssueNumber] = useState(initialIssue);
   const [articles, setArticles] = useState<Article[]>([]);
   const [issueNumbers, setIssueNumbers] = useState<string[]>([]);
 
@@ -86,7 +88,7 @@ export default function ArticleSearchPage({
   const [resultsCount, setResultsCount] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [showAdvancedSearch, setShowAdvancedSearch] = useState(
-    initialCategory !== 'all',
+    initialCategory !== 'all' || initialIssue !== '',
   );
   const [initialLoad, setInitialLoad] = useState(true);
   const [loadingProgress, setLoadingProgress] = useState(15);
@@ -166,6 +168,23 @@ export default function ArticleSearchPage({
     ) => {
       setLoading(true);
 
+      // an invalid issue number can't match any article
+      const trimmedIssue = searchIssueNumber.trim();
+      if (
+        trimmedIssue &&
+        !(
+          /^[1-9]\d*$/.test(trimmedIssue) &&
+          Number.isSafeInteger(Number(trimmedIssue))
+        )
+      ) {
+        setArticles([]);
+        setResultsCount(0);
+        setSearchPerformed(true);
+        setLoading(false);
+        setInitialLoad(false);
+        return;
+      }
+
       const request = {
         limit: 12,
         skip: (page - 1) * 12,
@@ -175,7 +194,9 @@ export default function ArticleSearchPage({
             ? [searchCategory]
             : undefined,
         sortBy: searchSortBy,
-        issueNumber: searchIssueNumber.trim() || undefined, // ignored by API until backend supports it
+        issueNumber: searchIssueNumber.trim()
+          ? Number(searchIssueNumber)
+          : undefined,
       };
       const result = await searchArticles(request);
       if (result.ok) {
@@ -271,8 +292,8 @@ export default function ArticleSearchPage({
   // Fetch available issue numbers for dropdown
   useEffect(() => {
     const fetchIssueNumbers = async () => {
-      const issues = await getMagazineIssues();
-      setIssueNumbers(issues.map((i) => String(i.issueNumber)));
+      const response = await apiGetAllIssueNumbers();
+      setIssueNumbers(response.ok ? response.data.map(String) : []);
     };
     fetchIssueNumbers();
   }, []);
@@ -398,6 +419,12 @@ export default function ArticleSearchPage({
                           <DropdownInput
                             key={keys.issueNumber}
                             placeholder="All issues"
+                            // only preset on first render; cleared once the filter is reset
+                            defaultValue={
+                              keys.issueNumber === 0 && initialIssue
+                                ? initialIssue
+                                : undefined
+                            }
                             onChange={(value) => setIssueNumber(value)}
                           >
                             {issueNumbers.map((num) => (
@@ -499,7 +526,9 @@ export default function ArticleSearchPage({
                           String(article.photographyStatus) ===
                           String(PhotographyStatus.NoPhoto);
                         const subtitleWithIssue = [
-                          article.categories[0] || 'Uncategorized',
+                          ...(article.categories?.length
+                            ? article.categories
+                            : ['Uncategorized']),
                           article.issueNumber
                             ? `Issue ${article.issueNumber}`
                             : null,

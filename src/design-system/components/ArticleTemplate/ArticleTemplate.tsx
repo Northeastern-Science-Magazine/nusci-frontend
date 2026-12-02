@@ -10,6 +10,8 @@ import Link from '@/primitives/Link';
 import Image from '@/primitives/Image';
 import Badge from '@/primitives/Badge';
 import { OverlayMedia, Overlay } from '@/components/MediaOverlay';
+import { MathText } from '@/components/MathText';
+import { joinSplitEquations } from '@/lib/helpers/articleMath';
 
 // Convert ArticleContent to ContentBlock format
 function convertArticleContentToContentBlocks(
@@ -18,7 +20,9 @@ function convertArticleContentToContentBlocks(
   const blocks: ContentBlock[] = [];
 
   // articleContent is an array of paragraphs; each paragraph is an array of segments.
-  articleContent.forEach((paragraph) => {
+  // Older articles may store an equation as one paragraph per line, so
+  // rejoin those before rendering.
+  joinSplitEquations(articleContent).forEach((paragraph) => {
     if (!paragraph || paragraph.length === 0) return;
 
     // If this paragraph is a pull_quote, treat entire paragraph as a quote block
@@ -64,6 +68,7 @@ function convertArticleContentToContentBlocks(
 export default function ArticleTemplate({
   title,
   author,
+  authors,
   editor,
   categories = [],
   issueNumber,
@@ -73,6 +78,7 @@ export default function ArticleTemplate({
   articleContent,
   sources,
   className,
+  editAction,
   ...variantProps
 }: ArticleTemplateProps) {
   // Convert articleContent to ContentBlock format
@@ -103,9 +109,31 @@ export default function ArticleTemplate({
             <Text size={14} color="black">
               By
             </Text>
-            <Text size={14} style="bold" color="black">
-              {author}
-            </Text>
+            {authors && authors.length > 0 ? (
+              <Text size={14} style="bold" color="black">
+                {new Intl.ListFormat('en', { type: 'conjunction' })
+                  .formatToParts(authors.map((a) => a.name))
+                  .map((part, i) => {
+                    if (part.type === 'literal') return part.value;
+                    const match = authors.find((a) => a.name === part.value);
+                    return match?.href ? (
+                      <Link
+                        key={i}
+                        href={match.href}
+                        className="underline hover:text-maroon"
+                      >
+                        {part.value}
+                      </Link>
+                    ) : (
+                      part.value
+                    );
+                  })}
+              </Text>
+            ) : (
+              <Text size={14} style="bold" color="black">
+                {author}
+              </Text>
+            )}
             {editor && (
               <>
                 <Text size={14} color="black">
@@ -119,17 +147,36 @@ export default function ArticleTemplate({
           </div>
 
           {/* Categories and Issue Number */}
-          <div className="flex flex-wrap gap-2 mb-6">
-            {categories.map((category, index) => (
-              <Badge key={index} color="aqua" variant="default">
-                {category}
-              </Badge>
-            ))}
-            {issueNumber && (
-              <Badge color="aqua" variant="blur">
-                Issue {issueNumber}
-              </Badge>
-            )}
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {categories.map((category, index) => (
+                <Link
+                  key={index}
+                  href={`/article-search?category=${encodeURIComponent(category)}`}
+                  className="flex"
+                >
+                  <Badge color="aqua" variant="default">
+                    {category}
+                  </Badge>
+                </Link>
+              ))}
+              {issueNumber && (
+                <Link
+                  href={`/article-search?issue=${encodeURIComponent(issueNumber)}`}
+                  className="flex"
+                >
+                  <Badge
+                    color="aqua"
+                    variant="blur"
+                    className="border-2 border-solid border-transparent"
+                  >
+                    Issue {issueNumber}
+                  </Badge>
+                </Link>
+              )}
+            </div>
+
+            {editAction && <div className="ml-auto shrink-0">{editAction}</div>}
           </div>
         </header>
 
@@ -173,7 +220,9 @@ export default function ArticleTemplate({
                   <Text size={18} color="black">
                     {block.segments.map((segment, segIndex) => (
                       <React.Fragment key={segIndex}>
-                        {segment.type === 'text' && segment.content}
+                        {segment.type === 'text' && (
+                          <MathText text={segment.content} />
+                        )}
                         {segment.type === 'link' && (
                           <>
                             {' '}
@@ -200,7 +249,7 @@ export default function ArticleTemplate({
                   className="my-8 border-l-4 border-aqua pl-6 py-4 bg-aqua-light/20"
                 >
                   <Text size={24} style="italic" color="black">
-                    {block.content}
+                    <MathText text={block.content} />
                   </Text>
                 </div>
               );

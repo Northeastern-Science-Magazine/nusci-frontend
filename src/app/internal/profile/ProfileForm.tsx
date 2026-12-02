@@ -13,12 +13,15 @@ import ImageUpload from '@/design-system/components/ImageUpload';
 import { useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { PublicUser, apiUpdateMyProfile } from '@/lib/api/users';
+import { uploadToS3 } from '@/lib/helpers/uploadToS3';
+import { mediaPath } from '@/lib/helpers/media';
+import ChangePasswordForm from './ChangePasswordForm';
 
 interface ProfileFormValues {
   firstName: string;
   lastName: string;
   pronouns: string;
-  graduationYear: number;
+  graduationYear: number | null;
   major: string;
   location: string;
   profileImage?: File;
@@ -28,7 +31,6 @@ interface ProfileFormValues {
   phone: string;
 }
 
-const DEFAULT_PROFILE_IMAGE = '/profil.png';
 const DEFAULT_BANNER_IMAGE = '/icy.png';
 
 function userToFormValues(user: PublicUser): ProfileFormValues {
@@ -36,7 +38,7 @@ function userToFormValues(user: PublicUser): ProfileFormValues {
     firstName: user.firstName,
     lastName: user.lastName,
     pronouns: user.pronouns?.join(' / ') ?? '',
-    graduationYear: user.graduationYear,
+    graduationYear: user.graduationYear ?? null,
     major: user.major ?? '',
     location: user.location ?? '',
     profileImage: undefined,
@@ -62,7 +64,12 @@ export default function ProfileForm({ user }: ProfileFormProps) {
     );
   }
 
-  return <ProfileEditor user={user} />;
+  return (
+    <>
+      <ProfileEditor user={user} />
+      <ChangePasswordForm />
+    </>
+  );
 }
 
 function ProfileEditor({ user }: { user: PublicUser }) {
@@ -76,14 +83,41 @@ function ProfileEditor({ user }: { user: PublicUser }) {
 
   // Store image previews
   const [profileImagePreview, setProfileImagePreview] = useState<string>(
-    user.profileImage || DEFAULT_PROFILE_IMAGE,
+    user.profileImage || '',
   );
   const [bannerImagePreview, setBannerImagePreview] = useState<string>(
     user.bannerImage || DEFAULT_BANNER_IMAGE,
   );
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const onSubmit = async (data: ProfileFormValues) => {
+    setSaving(true);
+    try {
+      await saveProfile(data);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const saveProfile = async (data: ProfileFormValues) => {
+    // new images go straight to S3 first, then the profile saves their links
+    let profileImage: string | undefined;
+    let bannerImage: string | undefined;
+    try {
+      if (data.profileImage) {
+        profileImage = mediaPath(await uploadToS3('images', data.profileImage));
+      }
+      if (data.bannerImage) {
+        bannerImage = mediaPath(await uploadToS3('images', data.bannerImage));
+      }
+    } catch (e) {
+      setSaveError(
+        `Couldn't upload your image: ${e instanceof Error ? e.message : 'unknown error'}`,
+      );
+      return;
+    }
+
     const response = await apiUpdateMyProfile({
       firstName: data.firstName,
       lastName: data.lastName,
@@ -96,6 +130,8 @@ function ProfileEditor({ user }: { user: PublicUser }) {
       location: data.location,
       bio: data.bio,
       phone: data.phone,
+      ...(profileImage && { profileImage }),
+      ...(bannerImage && { bannerImage }),
     });
 
     if (!response.ok || !response.data) {
@@ -105,17 +141,13 @@ function ProfileEditor({ user }: { user: PublicUser }) {
       return;
     }
 
-    // Image uploads aren't wired up to storage yet, so only the preview updates locally.
-    if (data.bannerImage) {
-      setBannerImagePreview(URL.createObjectURL(data.bannerImage));
-    }
-    if (data.profileImage) {
-      setProfileImagePreview(URL.createObjectURL(data.profileImage));
-    }
+    setBannerImagePreview(response.data.bannerImage || DEFAULT_BANNER_IMAGE);
+    setProfileImagePreview(response.data.profileImage || '');
 
     setCurrentData(userToFormValues(response.data));
     setSaveError(null);
     setIsEditing(false);
+    setFormKey((k) => k + 1);
   };
 
   const handleCancel = () => {
@@ -183,6 +215,7 @@ function ProfileEditor({ user }: { user: PublicUser }) {
                 variant="outline"
                 color="black"
                 size="md"
+                disabled={saving}
               >
                 Cancel
               </Button>
@@ -191,8 +224,9 @@ function ProfileEditor({ user }: { user: PublicUser }) {
                 variant="default"
                 color="forest-green"
                 size="md"
+                disabled={saving}
               >
-                Save Changes
+                {saving ? 'Saving...' : 'Save Changes'}
               </Button>
             </>
           )}
@@ -397,7 +431,7 @@ function ProfileEditor({ user }: { user: PublicUser }) {
                           Graduation Year
                         </Text>
                         <Text style="regular" size={18} color="black">
-                          {currentData.graduationYear}
+                          {currentData.graduationYear ?? ''}
                         </Text>
                       </Box>
                       <Box>
@@ -503,6 +537,7 @@ function ProfileEditor({ user }: { user: PublicUser }) {
       </Box>
 
       {/* Articles Section */}
+      {/* Articles section is placeholder data, hidden until it's pulled from the db
       {hasArticles && (
         <Box className="bg-white shadow-md-top">
           <Box className="max-w-6xl mx-auto px-4 laptop:px-8 py-16">
@@ -515,7 +550,7 @@ function ProfileEditor({ user }: { user: PublicUser }) {
               Articles
             </Text>
             <Box className="flex flex-col gap-6">
-              {/* Top row: 3 articles */}
+              Top row: 3 articles
               <Box className="flex flex-col laptop:flex-row gap-6">
                 <Box className="flex-1">
                   <MediaCard
@@ -566,7 +601,7 @@ function ProfileEditor({ user }: { user: PublicUser }) {
                   />
                 </Box>
               </Box>
-              {/* Bottom row: 1 article */}
+              Bottom row: 1 article
               <Box className="flex flex-col laptop:flex-row gap-6">
                 <Box className="flex-1 laptop:max-w-[calc(33.333%-1rem)]">
                   <MediaCard
@@ -591,6 +626,7 @@ function ProfileEditor({ user }: { user: PublicUser }) {
           </Box>
         </Box>
       )}
+      */}
     </Form>
   );
 }

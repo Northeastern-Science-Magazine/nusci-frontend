@@ -144,12 +144,23 @@ export type ArticleCreate = {
   modificationTime: Date;
 };
 
+// TODO(BACKEND-339): Match this payload to the final backend
+// update schema, including author emails and optional fields.
+export type ArticleUpdate = {
+  title: string;
+  issueNumber?: number;
+  authors: string[];
+  categories: string[];
+  articleContent: ArticleContent[];
+  sources: ArticleSource[];
+};
+
 export type PublicUser = {
   _id: string;
   firstName: string;
   lastName: string;
   pronouns?: string[];
-  graduationYear: number;
+  graduationYear?: number | null;
   major?: string;
   location?: string;
   profileImage?: string;
@@ -171,6 +182,6 @@ export enum EmailType {
 }
 
 export type Email = {
-  to: String[];
+  to: string[];
   type: EmailType;
 };

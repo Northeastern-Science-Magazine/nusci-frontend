@@ -5,6 +5,7 @@ import Video from '@/primitives/Video';
 import Icon from '@/primitives/Icon';
 import Text from '@/primitives/Text';
 import { mediaCardTextSizes } from './variants';
+import MathText from '@/components/MathText';
 
 export const MediaCard = (props: MediaCardProps) => {
   const {
@@ -30,13 +31,16 @@ export const MediaCard = (props: MediaCardProps) => {
           </Text>
         )}
         {title && (
-          <Text size={textSizes.title} className="font-semibold text-inherit">
+          <Text
+            size={textSizes.title}
+            className="media-card-title font-semibold text-inherit"
+          >
             {title}
           </Text>
         )}
         {description && (
           <Text size={textSizes.description} className="text-inherit">
-            {description}
+            <MathText text={description} inline />
           </Text>
         )}
         {children}

@@ -69,7 +69,7 @@ export interface TeamMemberProps extends TeamMemberVariants {
   pronouns: string;
   role?: string;
   bio: string;
-  graduationYear: number;
+  graduationYear?: number | null;
   major: string;
   /** The card links to this person's public profile when set */
   email: string;

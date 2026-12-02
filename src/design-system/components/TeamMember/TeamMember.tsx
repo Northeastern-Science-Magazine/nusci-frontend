@@ -64,9 +64,11 @@ export const TeamMember = (props: TeamMemberProps) => {
       </Box>
 
       <Box className="flex flex-wrap gap-2">
-        <Badge color="sage-green" variant="outline" rounded="sm">
-          Class of {graduationYear}
-        </Badge>
+        {graduationYear && (
+          <Badge color="sage-green" variant="outline" rounded="sm">
+            Class of {graduationYear}
+          </Badge>
+        )}
         {major && (
           <Badge color="forest-green" variant="outline" rounded="sm">
             {major}

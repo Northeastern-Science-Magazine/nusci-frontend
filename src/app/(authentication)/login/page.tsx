@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Form, FormField } from '@/primitives/Form';
 import { SubmitHandler } from 'react-hook-form';
 import MediaCard from '@/design-system/components/MediaCard';
@@ -16,15 +17,34 @@ type LoginFormValues = {
   password: string;
 };
 
+// The backend's messages for a wrong email or password, and for a malformed request
+const FAILED_LOGIN_ERRORS = ['Login failed.', 'Bad Request Body'];
+
 export default function LoginPage() {
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   const onSubmit: SubmitHandler<LoginFormValues> = async (data) => {
-    const result = await apiLogin(data);
-    if (result.ok) {
-      // redirects to the profile on login
-      window.location.href = `/internal/profile`;
-    } else {
-      console.log('Login process failed');
+    setSubmitting(true);
+    setError(null);
+    try {
+      const result = await apiLogin(data);
+      // Someone already logged in just goes to their profile
+      if (result.ok || result.error === 'Already logged in.') {
+        // Stays disabled while the profile loads
+        window.location.href = `/internal/profile`;
+        return;
+      }
+      // Pending, denied, and deactivated accounts get the backend's explanation
+      setError(
+        FAILED_LOGIN_ERRORS.includes(result.error)
+          ? 'Incorrect email or password.'
+          : result.error,
+      );
+    } catch {
+      setError("Couldn't sign in. Please try again.");
     }
+    setSubmitting(false);
   };
 
   return (
@@ -72,6 +92,7 @@ export default function LoginPage() {
               label="Email"
               placeholder="email@northeastern.edu"
               className="w-full"
+              autoComplete="email"
             />
           </FormField>
 
@@ -90,9 +111,16 @@ export default function LoginPage() {
                 placeholder="Enter your password"
                 className="w-full"
                 type="password"
+                autoComplete="current-password"
               />
             </FormField>
           </Box>
+
+          {error && (
+            <Text size={14} color="red">
+              {error}
+            </Text>
+          )}
 
           <Button
             variant="default"
@@ -100,8 +128,9 @@ export default function LoginPage() {
             color="forest-green"
             type="submit"
             className="w-full"
+            disabled={submitting}
           >
-            Sign In
+            {submitting ? 'Signing In...' : 'Sign In'}
           </Button>
 
           <Box className="flex flex-col gap-2 text-left mt-4">

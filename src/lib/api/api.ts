@@ -13,6 +13,8 @@ export type ApiResponse<T> =
   | {
       ok: false;
       error: string;
+      // The HTTP status, or 0 when the backend didn't respond at all
+      status?: number;
       headers?: Response['headers'];
       setCookieHeaders?: string[];
     };
@@ -68,6 +70,7 @@ export async function api<T>(
       return {
         ok: false,
         error: message,
+        status: res.status,
         headers: res.headers,
         setCookieHeaders,
       };
@@ -80,9 +83,13 @@ export async function api<T>(
       setCookieHeaders,
     };
   } catch (e) {
+    // Usually the backend is down or unreachable. The cause says why, e.g. ECONNREFUSED.
+    const cause = (e as { cause?: { code?: string } })?.cause?.code;
+    const message = e instanceof Error ? e.message : 'Unknown error';
     return {
       ok: false,
-      error: e instanceof Error ? e.message : 'Unknown error',
+      error: cause ? `${message} (${cause})` : message,
+      status: 0,
     };
   }
 }

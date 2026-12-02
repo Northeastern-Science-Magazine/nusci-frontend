@@ -220,6 +220,28 @@ export async function apiRequestOTP(
   return api<{ message: string }>('POST', '/user/otp', { email });
 }
 
+/**
+ * Emails a password reset link if the email belongs to an approved account.
+ * The response is the same for every email.
+ */
+export async function apiRequestPasswordReset(
+  email: string,
+): Promise<ApiResponse<{ message: string }>> {
+  return api<{ message: string }>('POST', '/user/forgot-password', {
+    email: normalizeEmail(email),
+  });
+}
+
+/**
+ * Sets a new password using the token from a reset link. The link works once.
+ */
+export async function apiResetPassword(data: {
+  token: string;
+  newPassword: string;
+}): Promise<ApiResponse<{ message: string }>> {
+  return api<{ message: string }>('POST', '/user/reset-password', data);
+}
+
 export async function apiGetBasicUserList(): Promise<ApiResponse<BasicUser[]>> {
   return api<BasicUser[]>('GET', '/user/list/basic');
 }

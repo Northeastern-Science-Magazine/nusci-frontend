@@ -57,6 +57,14 @@ const DASHBOARD_CARDS: {
     color: 'aqua',
   },
   {
+    text: 'Manage User Roles',
+    description: 'Add or remove roles for existing members.',
+    href: '/internal/roles',
+    roles: [Roles.Admin],
+    icon: 'user',
+    color: 'forest-green',
+  },
+  {
     text: 'Pitch Recipients',
     description: 'Choose who receives article pitches from the website.',
     href: '/internal/pitch-settings',

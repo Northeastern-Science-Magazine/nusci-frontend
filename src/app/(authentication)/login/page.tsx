@@ -11,7 +11,12 @@ import Text from '@/primitives/Text';
 import { Flex } from '@/primitives/Flex';
 import { apiLogin } from '@/lib/api/users';
 import { normalizeEmail } from '@/lib/helpers/email';
-import { ErrorMessage, serverErrorMessage } from '@/lib/helpers/apiErrors';
+import {
+  ErrorMessage,
+  serverErrorMessage,
+  unreachableErrorMessage,
+} from '@/lib/helpers/apiErrors';
+import { FormError } from '@/design-system/components/FormError';
 
 type LoginFormValues = {
   email: string;
@@ -25,7 +30,7 @@ const LOGIN_ERRORS: Record<string, string> = {
   'Bad Request Body': 'Incorrect email or password.',
   'Pending users cannot log in. Ask an Admin for approval.':
     'Your account is waiting for approval. An admin needs to approve it before you can sign in.',
-  'Deactivated users cannot log in. Ask an to reactivate your account.':
+  'Deactivated users cannot log in. Ask an admin to reactivate your account.':
     'Your account has been deactivated. Ask an admin to reactivate it.',
   'Denied users cannot log in.':
     'Your account request was denied. Contact an admin if you think this is a mistake.',
@@ -53,17 +58,18 @@ export default function LoginPage() {
         },
       );
     } catch (e) {
-      // The request never reached this site's server, e.g. the user is offline
-      setError({
-        message:
-          "Couldn't reach the site. Check your internet connection and try again.",
-        detail: process.env.NODE_ENV === 'development' ? String(e) : undefined,
-      });
+      // The request never got a response, e.g. the user is offline
+      setError(unreachableErrorMessage(e));
     }
     setSubmitting(false);
   };
 
   // Caps Lock is a common reason a correct password is rejected
+  // Points the inputs at the error so screen readers read it with them
+  const errorProps = error
+    ? { 'aria-invalid': true, 'aria-describedby': 'login-error' }
+    : {};
+
   const checkCapsLock = (e: React.KeyboardEvent<HTMLInputElement>) =>
     setCapsLock(e.getModifierState('CapsLock'));
 
@@ -113,6 +119,7 @@ export default function LoginPage() {
               placeholder="email@northeastern.edu"
               className="w-full"
               autoComplete="email"
+              {...errorProps}
             />
           </FormField>
 
@@ -134,27 +141,20 @@ export default function LoginPage() {
                 autoComplete="current-password"
                 onKeyDown={checkCapsLock}
                 onKeyUp={checkCapsLock}
+                {...errorProps}
               />
             </FormField>
-            {capsLock && (
-              <Text size={12} color="black" className="mt-2">
-                Caps Lock is on
-              </Text>
-            )}
-          </Box>
-
-          {error && (
-            <Box>
-              <Text size={14} color="red">
-                {error.message}
-              </Text>
-              {error.detail && (
-                <Text size={12} color="black" className="mt-1">
-                  {error.detail}
+            {/* Always rendered so screen readers notice when the text appears */}
+            <div aria-live="polite">
+              {capsLock && (
+                <Text size={12} color="black" className="mt-2">
+                  Caps Lock is on
                 </Text>
               )}
-            </Box>
-          )}
+            </div>
+          </Box>
+
+          {error && <FormError id="login-error" error={error} />}
 
           <Button
             variant="default"

@@ -40,6 +40,7 @@ import { uploadToS3 } from '@/lib/helpers/uploadToS3';
 import { mediaPath } from '@/lib/helpers/media';
 import type { BasicUser } from '@/lib/api/users';
 import { X } from 'lucide-react';
+import { FormError } from '@/design-system/components/FormError';
 
 type ArticleSubmissionFormValues = {
   authors: string[];
@@ -420,11 +421,7 @@ const FormContent = ({
           >
             {isSubmitting ? 'Submitting...' : 'Submit Article'}
           </Button>
-          {submitError && (
-            <Text size={14} color="red" className="mt-3">
-              {submitError}
-            </Text>
-          )}
+          {submitError && <FormError error={submitError} className="mt-3" />}
         </Box>
       </GridCol>
     </Grid>

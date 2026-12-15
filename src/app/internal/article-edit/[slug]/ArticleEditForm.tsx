@@ -35,6 +35,7 @@ import {
   findEquationError,
   joinSplitEquations,
 } from '@/lib/helpers/articleMath';
+import { FormError } from '@/design-system/components/FormError';
 
 type ArticleEditFormProps = {
   article: Article;
@@ -366,7 +367,7 @@ export default function ArticleEditForm({
   }
 
   if (initialEditor.error) {
-    return <p role="alert">{initialEditor.error}</p>;
+    return <FormError error={initialEditor.error} />;
   }
 
   return (
@@ -584,11 +585,7 @@ export default function ArticleEditForm({
             </Button>
           </fieldset>
 
-          {error && (
-            <p role="alert" className="text-red-600">
-              {error}
-            </p>
-          )}
+          {error && <FormError error={error} />}
         </Box>
       </form>
     </Box>

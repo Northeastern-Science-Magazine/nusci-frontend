@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { submitPitch } from '@/lib/api/pitch';
+import { FormError } from '@/design-system/components/FormError';
 
 export default function PitchPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -121,11 +122,7 @@ export default function PitchPage() {
           </button>
         </fieldset>
 
-        {error && (
-          <p role="alert" className="mt-4 text-red-700">
-            {error}
-          </p>
-        )}
+        {error && <FormError error={error} className="mt-4" />}
 
         {success && (
           <p role="status" className="mt-4 text-green-700">

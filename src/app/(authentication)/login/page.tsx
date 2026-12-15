@@ -174,6 +174,11 @@ export default function LoginPage() {
                 one-time password
               </a>
             </Text>
+            <Text size={12} color="sage-green">
+              <a href="/forgot-password" className="underline">
+                Forgot your password?
+              </a>
+            </Text>
           </Box>
         </Form>
       </MediaCard>

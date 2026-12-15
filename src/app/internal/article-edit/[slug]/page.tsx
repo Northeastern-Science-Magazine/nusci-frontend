@@ -6,6 +6,7 @@ import { apiGetBasicUserList } from '@/lib/api/users';
 import { requireArticlePermission } from '@/lib/helpers/articlePermissions';
 
 import ArticleEditForm from './ArticleEditForm';
+import { FormError } from '@/design-system/components/FormError';
 
 type ArticleEditPageProps = {
   params: Promise<{ slug: string }>;
@@ -31,7 +32,9 @@ export default async function ArticleEditPage({
   ]);
 
   if (!articleResult.ok) {
-    return <p role="alert">Unable to load article: {articleResult.error}</p>;
+    return (
+      <FormError error={`Unable to load article: ${articleResult.error}`} />
+    );
   }
 
   if (!articleResult.data) {
@@ -40,7 +43,9 @@ export default async function ArticleEditPage({
 
   if (!usersResult.ok) {
     return (
-      <p role="alert">Unable to load author options: {usersResult.error}</p>
+      <FormError
+        error={`Unable to load author options: ${usersResult.error}`}
+      />
     );
   }
 

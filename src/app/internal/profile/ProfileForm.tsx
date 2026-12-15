@@ -15,6 +15,8 @@ import { Controller } from 'react-hook-form';
 import { PublicUser, apiUpdateMyProfile } from '@/lib/api/users';
 import { uploadToS3 } from '@/lib/helpers/uploadToS3';
 import { mediaPath } from '@/lib/helpers/media';
+import ChangePasswordForm from './ChangePasswordForm';
+import { FormError } from '@/design-system/components/FormError';
 
 interface ProfileFormValues {
   firstName: string;
@@ -63,7 +65,12 @@ export default function ProfileForm({ user }: ProfileFormProps) {
     );
   }
 
-  return <ProfileEditor user={user} />;
+  return (
+    <>
+      <ProfileEditor user={user} />
+      <ChangePasswordForm />
+    </>
+  );
 }
 
 function ProfileEditor({ user }: { user: PublicUser }) {
@@ -227,9 +234,7 @@ function ProfileEditor({ user }: { user: PublicUser }) {
         </Box>
         {isEditing && saveError && (
           <Box className="absolute top-16 right-4 laptop:right-8 z-20">
-            <Text style="regular" size={14} color="red">
-              {saveError}
-            </Text>
+            <FormError error={saveError} />
           </Box>
         )}
 

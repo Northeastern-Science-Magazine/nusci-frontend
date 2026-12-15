@@ -12,6 +12,7 @@ import {
 import { ReactNode } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { ReactElement, cloneElement } from 'react';
+import { FormError } from '../../components/FormError';
 
 type FormProps<T extends FieldValues> = {
   onSubmit: SubmitHandler<T>;
@@ -91,11 +92,7 @@ export function FormField<
         }
       />
 
-      {fieldError?.message && (
-        <span className="text-sm text-red-500">
-          {String(fieldError.message)}
-        </span>
-      )}
+      {fieldError?.message && <FormError error={String(fieldError.message)} />}
     </div>
   );
 }

@@ -18,6 +18,7 @@ import {
   apiGetArchivedIssue,
 } from '@/lib/api/archive';
 import { uploadToS3 } from '@/lib/helpers/uploadToS3';
+import { FormError } from '@/design-system/components/FormError';
 
 interface ArchiveFormValues {
   issueNumber: string;
@@ -189,11 +190,7 @@ export default function ArchiveManager({
               />
             )}
           </Box>
-          {error && (
-            <Text style="regular" size={14} color="red">
-              {error}
-            </Text>
-          )}
+          {error && <FormError error={error} />}
         </Form>
       </Card>
 
@@ -202,9 +199,7 @@ export default function ArchiveManager({
           Archived Issues
         </Text>
         {loadError && (
-          <Text style="regular" size={14} color="red">
-            Couldn&apos;t load archived issues: {loadError}
-          </Text>
+          <FormError error={`Couldn't load archived issues: ${loadError}`} />
         )}
         {!loadError && issues.length === 0 && (
           <Text style="regular" size={16} color="black">
@@ -224,10 +219,10 @@ export default function ArchiveManager({
                 className="h-20 w-16 object-cover border border-black/10"
               />
               <Text style="bold" size={18} color="black" className="flex-1">
-                {issue.issueNumber}. {issue.title}
+                {issue.title}
               </Text>
               <a
-                href={`/archive/${issue.issueNumber}`}
+                href={`/print-archive/${issue.issueNumber}/pdf`}
                 target="_blank"
                 rel="noreferrer"
                 className="underline text-sm"
@@ -315,7 +310,7 @@ function FileInput({
           {hint}
         </Text>
       )}
-      {error && <span className="text-sm text-red-500">{error}</span>}
+      {error && <FormError error={error} />}
     </Box>
   );
 }

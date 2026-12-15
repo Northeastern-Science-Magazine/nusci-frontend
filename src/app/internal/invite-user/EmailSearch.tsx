@@ -2,7 +2,9 @@
 import Text from '@/design-system/primitives/Text';
 import TextInput from '@/design-system/primitives/TextInput';
 import Badge from '@/design-system/primitives/Badge';
+import { normalizeEmail } from '@/lib/helpers/email';
 import { Dispatch, SetStateAction, useState } from 'react';
+import { FormError } from '@/design-system/components/FormError';
 
 const NORTHEASTERN_EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@northeastern\.edu$/i;
 
@@ -17,7 +19,7 @@ export default function EmailSearch({
   const [error, setError] = useState<string | null>(null);
 
   const addEmail = () => {
-    const trimmed = email.trim();
+    const trimmed = normalizeEmail(email);
     if (!trimmed) return;
 
     if (!NORTHEASTERN_EMAIL_REGEX.test(trimmed)) {
@@ -25,7 +27,7 @@ export default function EmailSearch({
       return;
     }
 
-    setEmails((prev) => [...prev, trimmed]);
+    setEmails((prev) => (prev.includes(trimmed) ? prev : [...prev, trimmed]));
     setEmail('');
     setError(null);
   };
@@ -99,9 +101,7 @@ export default function EmailSearch({
           }}
         />
         {error ? (
-          <p role="alert" className="mt-2 text-sm font-medium text-red-600">
-            {error}
-          </p>
+          <FormError error={error} className="mt-2" />
         ) : (
           <p className="mt-2 text-xs text-gray-400">
             Press Enter to add each address.

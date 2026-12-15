@@ -20,7 +20,7 @@ import {
 import Link from '@/design-system/primitives/Link';
 import { ParallaxScrollSection } from '@/design-system/components/ParallaxScrollSection';
 import Divider from '@/design-system/primitives/Divider';
-import { Category, Article, PhotographyStatus } from '@/lib/types/types';
+import { Category, Article } from '@/lib/types/types';
 import { searchArticles } from '@/lib/api/articles';
 import { apiGetAllIssueNumbers } from '@/lib/api/issues';
 import categoryToIcon from '@/lib/helpers/categoryToIcon';
@@ -522,9 +522,6 @@ export default function ArticleSearchPage({
                   <>
                     <Box className="flex flex-col gap-6 mb-8">
                       {articles.map((article) => {
-                        const hasNoPhoto =
-                          String(article.photographyStatus) ===
-                          String(PhotographyStatus.NoPhoto);
                         const subtitleWithIssue = [
                           ...(article.categories?.length
                             ? article.categories
@@ -542,50 +539,29 @@ export default function ArticleSearchPage({
                             href={`/${article.slug}`}
                             className="block w-full"
                           >
-                            {hasNoPhoto ? (
-                              <MediaCard
-                                className="w-full max-w-none"
-                                mediaType="icon"
-                                mediaDirection="right"
-                                border="none"
-                                title={article.title}
-                                size="md"
-                                shadow="none"
-                                subtitle={subtitleWithIssue}
-                                description={truncateByWords(
-                                  getArticleDescription(article),
-                                  35,
-                                )}
-                                iconProps={{
-                                  icon: categoryToIcon(
-                                    article.categories[0] || 'uncategorized',
-                                  ) as IconName,
-                                  size: 128,
-                                  color: categoryToIconColor(
-                                    article.categories[0] || 'uncategorized',
-                                  ),
-                                }}
-                              />
-                            ) : (
-                              <MediaCard
-                                className="w-full max-w-none"
-                                mediaType="image"
-                                mediaDirection="right"
-                                border="none"
-                                title={article.title}
-                                size="md"
-                                shadow="none"
-                                subtitle={subtitleWithIssue}
-                                description={truncateByWords(
-                                  getArticleDescription(article),
-                                  35,
-                                )}
-                                imageProps={{
-                                  src: '/succulent.png',
-                                  alt: article.title,
-                                }}
-                              />
-                            )}
+                            <MediaCard
+                              className="w-full max-w-none"
+                              mediaType="icon"
+                              mediaDirection="right"
+                              border="none"
+                              title={article.title}
+                              size="md"
+                              shadow="none"
+                              subtitle={subtitleWithIssue}
+                              description={truncateByWords(
+                                getArticleDescription(article),
+                                35,
+                              )}
+                              iconProps={{
+                                icon: categoryToIcon(
+                                  article.categories[0] || 'uncategorized',
+                                ) as IconName,
+                                size: 128,
+                                color: categoryToIconColor(
+                                  article.categories[0] || 'uncategorized',
+                                ),
+                              }}
+                            />
                           </Link>
                         );
                       })}

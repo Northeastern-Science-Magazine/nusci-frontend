@@ -9,7 +9,7 @@ import { PaginationBar } from '@/design-system/components/PaginationBar';
 import { IconName } from '@/design-system/primitives/Icon';
 import categoryToIcon from '@/lib/helpers/categoryToIcon';
 import categoryToIconColor from '@/lib/helpers/categoryToIconColor';
-import { Article, PhotographyStatus } from '@/lib/types/types';
+import { Article } from '@/lib/types/types';
 
 const ARTICLES_PER_PAGE = 5;
 
@@ -41,9 +41,6 @@ export default function ProfileArticles({ articles }: { articles: Article[] }) {
         </Text>
         <Box className="flex flex-col gap-6 mb-8">
           {visible.map((article) => {
-            const hasNoPhoto =
-              String(article.photographyStatus) ===
-              String(PhotographyStatus.NoPhoto);
             const subtitle = [
               ...(article.categories?.length
                 ? article.categories
@@ -69,27 +66,19 @@ export default function ProfileArticles({ articles }: { articles: Article[] }) {
                 href={`/${article.slug}`}
                 className="block w-full"
               >
-                {hasNoPhoto ? (
-                  <MediaCard
-                    {...common}
-                    mediaType="icon"
-                    iconProps={{
-                      icon: categoryToIcon(
-                        article.categories?.[0] || 'uncategorized',
-                      ) as IconName,
-                      size: 128,
-                      color: categoryToIconColor(
-                        article.categories?.[0] || 'uncategorized',
-                      ),
-                    }}
-                  />
-                ) : (
-                  <MediaCard
-                    {...common}
-                    mediaType="image"
-                    imageProps={{ src: '/succulent.png', alt: article.title }}
-                  />
-                )}
+                <MediaCard
+                  {...common}
+                  mediaType="icon"
+                  iconProps={{
+                    icon: categoryToIcon(
+                      article.categories?.[0] || 'uncategorized',
+                    ) as IconName,
+                    size: 128,
+                    color: categoryToIconColor(
+                      article.categories?.[0] || 'uncategorized',
+                    ),
+                  }}
+                />
               </Link>
             );
           })}

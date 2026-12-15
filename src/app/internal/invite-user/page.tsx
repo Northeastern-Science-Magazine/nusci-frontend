@@ -10,6 +10,7 @@ import { apiInviteUser } from '@/lib/api/users';
 import { SubmitHandler } from 'react-hook-form';
 import EmailSearch from './EmailSearch';
 import { Controller } from 'react-hook-form';
+import { FormError } from '@/design-system/components/FormError';
 
 export default function InviteUser() {
   type InviteUserFormValues = {
@@ -106,11 +107,7 @@ export default function InviteUser() {
               />
             </div>
 
-            {error && (
-              <p role="alert" className="px-2 text-sm font-medium text-red-600">
-                {error}
-              </p>
-            )}
+            {error && <FormError error={error} className="px-2" />}
             {success && (
               <p
                 role="status"

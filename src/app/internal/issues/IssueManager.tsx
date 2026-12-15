@@ -17,6 +17,7 @@ import {
   apiDeleteIssue,
   apiUpdateIssue,
 } from '@/lib/api/issues';
+import { FormError } from '@/design-system/components/FormError';
 
 interface IssueFormValues {
   issueNumber: string;
@@ -179,11 +180,7 @@ export default function IssueManager({
               <SyncIssueNumber value={nextIssueNumber(issues)} />
               <IssueFields />
 
-              {submitError && (
-                <Text style="regular" size={14} color="red">
-                  {submitError}
-                </Text>
-              )}
+              {submitError && <FormError error={submitError} />}
               {created && (
                 <Text style="regular" size={14} color="forest-green">
                   Created Issue #{created.issueNumber}: {created.issueName}
@@ -210,9 +207,10 @@ export default function IssueManager({
               Existing Issues
             </Text>
             {loadError ? (
-              <Text style="regular" size={16} color="red">
-                Unable to load issues: {loadError}
-              </Text>
+              <FormError
+                error={`Unable to load issues: ${loadError}`}
+                size={16}
+              />
             ) : issues.length === 0 ? (
               <Text style="regular" size={16} color="black">
                 No issues yet.
@@ -316,11 +314,7 @@ function IssueRow({ issue, onUpdated, onDeleted }: IssueRowProps) {
           }}
         >
           <IssueFields />
-          {error && (
-            <Text style="regular" size={14} color="red">
-              {error}
-            </Text>
-          )}
+          {error && <FormError error={error} />}
           <Box className="flex items-center justify-between gap-3">
             <Box className="flex gap-3">
               <Button
@@ -465,9 +459,7 @@ function IssueArticles({ issueNumber }: { issueNumber: number }) {
           Loading articles...
         </Text>
       ) : state.status === 'error' ? (
-        <Text style="regular" size={14} color="red">
-          Unable to load articles: {state.error}
-        </Text>
+        <FormError error={`Unable to load articles: ${state.error}`} />
       ) : state.articles.length === 0 ? (
         <Text style="regular" size={14} color="black">
           No articles in this issue yet.

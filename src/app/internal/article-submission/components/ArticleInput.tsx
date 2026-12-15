@@ -6,6 +6,7 @@ import 'react-quill-new/dist/quill.snow.css';
 import { Equation } from '@/design-system/components/MathText';
 import { findEquationError, findEquations } from '@/lib/helpers/articleMath';
 import type { ArticleContent } from '@/lib/types/types';
+import { FormError } from '@/design-system/components/FormError';
 
 const ReactQuill = dynamic(() => import('react-quill-new'), { ssr: false });
 
@@ -99,11 +100,7 @@ export function ArticleInput({
       />
       {(equations.length > 0 || error) && (
         <div className="rounded-md border-2 border-black p-4">
-          {error && (
-            <p role="alert" className="mb-2 text-sm text-red-600">
-              {error}
-            </p>
-          )}
+          {error && <FormError error={error} className="mb-2" />}
           {equations.length > 0 && (
             <p className="mb-2 text-sm font-bold">
               Equation preview ({equations.length})

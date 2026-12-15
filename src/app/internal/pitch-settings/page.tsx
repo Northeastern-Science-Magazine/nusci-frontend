@@ -3,6 +3,7 @@ import { apiGetMyProfile } from '@/lib/api/users';
 import { getPitchSettings } from '@/lib/api/pitch';
 import { Roles } from '@/lib/types/types';
 import PitchRecipientForm from './PitchRecipientForm';
+import { FormError } from '@/design-system/components/FormError';
 
 export default async function PitchSettingsPage() {
   const profile = await apiGetMyProfile();
@@ -28,9 +29,10 @@ export default async function PitchSettingsPage() {
           initialRecipientIds={settings.recipientIds}
         />
       ) : (
-        <p role="alert" className="mt-6 text-red-700">
-          Unable to load pitch settings: {settings.error}
-        </p>
+        <FormError
+          error={`Unable to load pitch settings: ${settings.error}`}
+          className="mt-6"
+        />
       )}
     </main>
   );

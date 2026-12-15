@@ -7,6 +7,7 @@ import TextInput from '@/design-system/primitives/TextInput';
 import Button from '@/design-system/primitives/Button';
 import { normalizeEmail } from '@/lib/helpers/email';
 import { apiCreateAuthor, type BasicUser } from '@/lib/api/users';
+import { FormError } from '@/design-system/components/FormError';
 
 // Same pattern the backend's z.email() checks, so anything that passes here
 // is accepted when the author is created.
@@ -155,11 +156,7 @@ export function NewAuthorInput({ onCreated }: NewAuthorInputProps) {
         className="w-full"
         disabled={isSaving}
       />
-      {showEmailHint && (
-        <Text size={14} color="red">
-          Enter a valid email address.
-        </Text>
-      )}
+      {showEmailHint && <FormError error="Enter a valid email address." />}
 
       <Button
         type="button"
@@ -171,11 +168,7 @@ export function NewAuthorInput({ onCreated }: NewAuthorInputProps) {
         {isSaving ? 'Adding...' : 'Add author'}
       </Button>
 
-      {error && (
-        <Text size={14} color="red">
-          {error}
-        </Text>
-      )}
+      {error && <FormError error={error} />}
       {notice && (
         <Text size={14} color="forest-green">
           {notice}

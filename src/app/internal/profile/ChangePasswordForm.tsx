@@ -13,6 +13,7 @@ import {
   PASSWORD_HINT,
   validatePasswordStrength,
 } from '@/lib/helpers/password';
+import { FormError } from '@/design-system/components/FormError';
 
 interface ChangePasswordValues {
   currentPassword: string;
@@ -161,11 +162,7 @@ export default function ChangePasswordForm() {
                 />
               </FormField>
 
-              {error && (
-                <Text style="regular" size={14} color="red">
-                  {error}
-                </Text>
-              )}
+              {error && <FormError error={error} />}
 
               <Box className="flex gap-3">
                 <Button

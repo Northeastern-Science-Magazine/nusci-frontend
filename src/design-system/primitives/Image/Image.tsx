@@ -19,12 +19,13 @@ export const Image = ({
   width,
   height,
   raw = false,
+  unoptimized: unoptimizedProp = false,
   className,
   ...props
 }: ImageProps) => {
   // the image optimizer can't load our /media route on Amplify, so serve those
   // straight from the route (already cached forever)
-  const unoptimized = isMediaPath(src);
+  const unoptimized = unoptimizedProp || isMediaPath(src);
 
   return raw ? (
     <>
